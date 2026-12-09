@@ -465,19 +465,20 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
   #prodImgLightbox.show{display:flex;}
   #prodImgLightbox img{max-width:82vw;max-height:82vh;object-fit:contain;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,.4);cursor:default;}
   #prodImgLightbox .lb-close{position:absolute;top:20px;right:28px;color:#fff;font-size:26px;cursor:pointer;}
-  /* ---------- 滚轮式日期选择 ---------- */
-  #wheelMask{display:none;position:fixed;inset:0;background:rgba(58,51,82,.42);z-index:620;align-items:center;justify-content:center;}
-  #wheelMask.show{display:flex;}
-  .wheel-box{width:min(520px,94vw);background:#f3edfc;border:1px solid var(--purple-300);border-radius:18px;padding:20px 24px 22px;box-shadow:0 18px 50px rgba(58,51,82,.28);}
-  .wheel-title{text-align:center;font-size:17px;font-weight:800;color:var(--purple-700);margin-bottom:14px;}
-  .wheel-cols{display:flex;gap:10px;justify-content:center;}
-  .wheel-col{width:92px;height:232px;overflow-y:auto;scroll-snap-type:y mandatory;background:#e8ddf7;border-radius:12px;padding:88px 0;scrollbar-width:none;}
-  .wheel-col::-webkit-scrollbar{display:none;}
-  .wheel-opt{height:56px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:16px;color:var(--ink-soft);cursor:pointer;user-select:none;}
-  .wheel-opt.sel{background:#d6c5f1;color:var(--purple-700);font-weight:800;border-radius:10px;}
-  .wheel-foot{display:flex;justify-content:flex-end;gap:12px;margin-top:16px;}
+  /* ---------- 滚轮式日期选择（内联小条，挂在输入框下方） ---------- */
   .wheel-input{cursor:pointer;background:#f7f2fd!important;}
   .wheel-input:hover{border-color:var(--purple-400)!important;}
+  .wheel-wrap{position:relative;flex-basis:100%;}
+  .wheel-pop{position:relative;top:auto;left:auto;z-index:640;background:#f3edfc;border:1px solid var(--purple-300);border-radius:12px;padding:10px 12px 8px;box-shadow:0 10px 28px rgba(58,51,82,.24);display:none;min-width:300px;max-width:100%;margin-top:6px;}
+  .wheel-pop.show{display:block;}
+  .wheel-cols{display:flex;gap:8px;justify-content:flex-start;}
+  .wheel-col{position:relative;flex:1;min-width:46px;height:150px;overflow-y:auto;background:#e8ddf7;border-radius:8px;padding:52px 0;scrollbar-width:none;overscroll-behavior:contain;cursor:grab;}
+  .wheel-col::-webkit-scrollbar{display:none;}
+  .wheel-opt{height:44px;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--ink-soft);cursor:pointer;user-select:none;transition:transform .12s ease,color .12s ease;}
+  .wheel-opt.sel{color:var(--purple-700);font-weight:800;transform:scale(1.08);}
+  .wheel-mid{position:absolute;left:6px;right:6px;top:50%;transform:translateY(-50%);height:44px;border-top:1px solid var(--purple-300);border-bottom:1px solid var(--purple-300);background:rgba(255,255,255,.35);border-radius:8px;pointer-events:none;}
+  .wheel-opt.ghost{opacity:.28;transform:scale(.9);}
+  .wheel-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
   /* 中央下方紫色校验提示 */
   #purpleToast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%) translateY(10px);z-index:700;background:#efe9f9;border:2px solid var(--purple-600);color:var(--purple-700);font-size:16px;font-weight:700;padding:13px 26px;border-radius:12px;box-shadow:0 10px 30px rgba(122,85,192,.28);opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;}
   #purpleToast.show{opacity:1;transform:translateX(-50%) translateY(0);}
@@ -1054,17 +1055,6 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
 </div>
 <!-- 产品图片放大查看 -->
 <div id="prodImgLightbox" onclick="closeProdImage()"><span class="lb-close">✕</span><img src="" alt="product image"></div>
-<!-- 滚轮式日期/日期时间选择器 -->
-<div id="wheelMask">
-  <div class="wheel-box">
-    <div class="wheel-title" id="wheelTitle">选择日期</div>
-    <div class="wheel-cols" id="wheelCols"></div>
-    <div class="wheel-foot">
-      <button class="btn-ghost" onclick="closeWheelPick()">取消</button>
-      <button class="btn-primary" onclick="confirmWheelPick()">确定</button>
-    </div>
-  </div>
-</div>
 <div id="purpleToast"></div>
 <div id="toastWrap"></div>
 
@@ -1131,14 +1121,16 @@ function enforceTimeRules(added,action){
   if(action && String(action)<fmtLocal(new Date())){ showPurpleToast("行动时间不得早于现在"); return false; }
   return true;
 }
-/* ---------------- 滚轮式日期 / 日期时间选择器 ---------------- */
-let wheelTarget=null, wheelKind="date", wheelState={};
+/* ---------------- 滚轮式日期 / 日期时间选择器（内联小条） ---------------- */
+let wheelTarget=null, wheelKind="date", wheelState={}, wheelPop=null;
 function wheelLabel(id){
-  if(/Added$/.test(id)) return "选择添加时间";
-  if(/Last$/.test(id)) return "选择最近跟进时间";
-  return "选择下一步行动时间";
+  if(/Added$/.test(id)) return "添加时间";
+  if(/Last$/.test(id)) return "最近跟进";
+  return "下一步行动";
 }
 function openWheelPick(id,el){
+  if(wheelTarget===id && wheelPop && wheelPop.classList.contains("show")){ closeWheelPick(); return; }
+  closeWheelPick();
   wheelTarget=id;
   wheelKind=/NextAt$/.test(id)?"datetime":"date";
   const cur=String(el.value||"").trim();
@@ -1146,9 +1138,16 @@ function openWheelPick(id,el){
     ? (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(cur)?new Date(cur):new Date())
     : (/^\d{4}-\d{2}-\d{2}$/.test(cur)?new Date(cur+"T00:00:00"):new Date());
   wheelState={y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate(),h:d.getHours(),mi:d.getMinutes()};
-  document.getElementById("wheelTitle").textContent=wheelLabel(id);
+  /* 在输入框下方创建内联小条（不移动输入框，用小条绝对定位挂靠） */
+  const anchor=el.closest(".form-item") || el.parentNode;
+  const wrap=document.createElement("div"); wrap.className="wheel-wrap";
+  anchor.appendChild(wrap);
+  const pop=document.createElement("div"); pop.className="wheel-pop";
+  pop.innerHTML=`<div class="wheel-cols" id="wheelCols"></div><div class="wheel-foot"><button class="btn-ghost" onclick="closeWheelPick()">取消</button><button class="btn-primary" onclick="confirmWheelPick()">确定</button></div>`;
+  wrap.appendChild(pop);
+  wheelPop=pop;
   renderWheelCols();
-  document.getElementById("wheelMask").classList.add("show");
+  requestAnimationFrame(()=>{ pop.classList.add("show"); });
 }
 function wheelYears(){
   const base=new Date().getFullYear(), ys=[];
@@ -1156,7 +1155,7 @@ function wheelYears(){
   if(!ys.includes(wheelState.y)) ys.push(wheelState.y);
   return ys.sort((a,b)=>a-b);
 }
-function renderWheelCols(){
+function wheelColDefs(){
   const cols=[
     {key:"y",vals:wheelYears()},
     {key:"m",vals:Array.from({length:12},(_,i)=>i+1)},
@@ -1166,54 +1165,80 @@ function renderWheelCols(){
     cols.push({key:"h",vals:Array.from({length:24},(_,i)=>i)});
     cols.push({key:"mi",vals:Array.from({length:60},(_,i)=>i)});
   }
-  document.getElementById("wheelCols").innerHTML=cols.map(c=>
-    `<div class="wheel-col" data-key="${c.key}">`+c.vals.map(v=>{
-      const lab=c.key==="y"?v+" 年":(c.key==="m"?v+" 月":(c.key==="d"?v+" 日":pad2(v)));
-      return `<div class="wheel-opt ${v===wheelState[c.key]?"sel":""}" data-val="${v}" onclick="wheelOptClick('${c.key}',${v},this)">${lab}</div>`;
-    }).join("")+`</div>`).join("");
-  document.querySelectorAll("#wheelCols .wheel-col").forEach(col=>{
-    centerWheel(col,String(wheelState[col.dataset.key]),false);
+  return cols;
+}
+function wheelOptLabel(key,v){
+  return key==="y"?v+"年":(key==="m"?v+"月":(key==="d"?v+"日":pad2(v)));
+}
+function renderWheelCols(){
+  const box=wheelPop.querySelector("#wheelCols"); if(!box) return;
+  box.innerHTML=wheelColDefs().map(c=>
+    `<div class="wheel-col" data-key="${c.key}"><div class="wheel-mid"></div>`+
+    c.vals.map(v=>`<div class="wheel-opt" data-val="${v}">${wheelOptLabel(c.key,v)}</div>`).join("")+
+    `</div>`).join("");
+  wheelPop.querySelectorAll(".wheel-col").forEach(col=>{
+    const key=col.dataset.key;
+    /* 统一事件：点击选中、滚动结束后吸附并高亮 */
+    col.addEventListener("wheelOptPick",()=>{});
+    col.addEventListener("click",e=>{
+      const opt=e.target.closest(".wheel-opt"); if(!opt) return;
+      const val=Number(opt.dataset.val);
+      wheelState[key]=val;
+      centerWheel(col,String(val),true);
+      applyWheel(key);
+    });
     col.addEventListener("scroll",()=>{
       clearTimeout(col._wt);
       col._wt=setTimeout(()=>{
         const opt=centeredWheelOpt(col); if(!opt) return;
-        const key=col.dataset.key, val=Number(opt.dataset.val);
-        if(wheelState[key]!==val){
-          wheelState[key]=val; highlightWheel(col,val);
-          if(key==="y"||key==="m") rebuildWheelDay();
-        }
-      },110);
+        const val=Number(opt.dataset.val);
+        if(wheelState[key]!==val){ wheelState[key]=val; applyWheel(key); }
+        else centerWheel(col,String(val),true);
+      },90);
     });
+    centerWheel(col,String(wheelState[key]),false);
   });
 }
 function centeredWheelOpt(col){
   const mid=col.scrollTop+col.clientHeight/2; let best=null,bd=Infinity;
-  [...col.children].forEach(o=>{ const dd=Math.abs(o.offsetTop+o.offsetHeight/2-mid); if(dd<bd){bd=dd;best=o;} });
+  [...col.children].forEach(o=>{
+    if(o.classList.contains("wheel-mid")) return;
+    const dd=Math.abs(o.offsetTop+o.offsetHeight/2-mid); if(dd<bd){bd=dd;best=o;}
+  });
   return best;
 }
 function centerWheel(col,val,smooth){
   const opt=[...col.children].find(o=>o.dataset.val===String(val)); if(!opt) return;
   col.scrollTo({top:opt.offsetTop-(col.clientHeight-opt.offsetHeight)/2,behavior:smooth?"smooth":"auto"});
 }
-function highlightWheel(col,val){
-  [...col.children].forEach(o=>o.classList.toggle("sel",o.dataset.val===String(val)));
-}
-function wheelOptClick(key,val,el){
-  wheelState[key]=val;
-  const col=el.closest(".wheel-col");
-  highlightWheel(col,val); centerWheel(col,val,true);
+function applyWheel(key){
+  highlightWheel(key);
   if(key==="y"||key==="m") rebuildWheelDay();
 }
+function highlightWheel(){
+  const defs=wheelColDefs();
+  wheelPop.querySelectorAll(".wheel-col").forEach(col=>{
+    const key=col.dataset.key, val=wheelState[key];
+    [...col.children].forEach(o=>{
+      if(o.classList.contains("wheel-mid")) return;
+      const v=Number(o.dataset.val);
+      o.classList.toggle("sel",v===val);
+      o.classList.toggle("ghost",Math.abs(v-val)===2);
+    });
+  });
+}
 function rebuildWheelDay(){
-  const col=document.querySelector('#wheelCols .wheel-col[data-key="d"]'); if(!col) return;
+  const col=wheelPop.querySelector('.wheel-col[data-key="d"]'); if(!col) return;
   const days=new Date(wheelState.y,wheelState.m,0).getDate();
   if(wheelState.d>days) wheelState.d=days;
-  col.innerHTML=Array.from({length:days},(_,i)=>i+1).map(v=>
-    `<div class="wheel-opt ${v===wheelState.d?"sel":""}" data-val="${v}" onclick="wheelOptClick('d',${v},this)">${v} 日</div>`).join("");
+  col.innerHTML=`<div class="wheel-mid"></div>`+Array.from({length:days},(_,i)=>i+1).map(v=>
+    `<div class="wheel-opt" data-val="${v}">${v}日</div>`).join("");
   centerWheel(col,String(wheelState.d),false);
+  highlightWheel();
 }
 function closeWheelPick(){
-  document.getElementById("wheelMask").classList.remove("show"); wheelTarget=null;
+  if(wheelPop){ wheelPop.remove(); wheelPop=null; }
+  wheelTarget=null;
 }
 function confirmWheelPick(){
   const val=wheelKind==="datetime"
@@ -1224,6 +1249,11 @@ function confirmWheelPick(){
   setVal(wheelTarget,val);
   closeWheelPick();
 }
+/* 点击页面其他区域关闭小条 */
+document.addEventListener("click",e=>{
+  if(!wheelPop) return;
+  if(!wheelPop.contains(e.target) && !(wheelTarget && e.target===document.getElementById(wheelTarget))) closeWheelPick();
+});
 
 /* ---------------- 字典（选项均按字符长度升序排列，短的在上；"领英"一律写作 Linkedin） ---------------- */
 const contactTypesSorted = ["电话","Email","WeChat","Linkedin","WhatsApp","Facebook"];
