@@ -105,8 +105,8 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
   .stat-card .s-tip{font-size:11px;color:var(--ink-light);}
   .stat-card .s-tip b{color:var(--green);font-weight:600;}
 
-  /* ---------- 工作台两栏（可拖拽调整宽度） ---------- */
-  .grid-2{display:grid;grid-template-columns:1fr;gap:14px;align-items:stretch;}
+  /* ---------- 工作台三栏（今日待办 / 工作进度 / 跟进提醒 横排） ---------- */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr 1fr;column-gap:14px;align-items:stretch;}
   .grid-2 > .card{min-width:0;}
   /* 日 / 月工作进度同一板块：左上角切换 */
   .work-card{background:linear-gradient(180deg,#faf7fe 0%,#fff 60%);}
@@ -145,20 +145,22 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
   #ringChart{width:100%;height:170px;margin:0 auto;}
   /* 工作台跟进提醒：竖排一条一条，板块内滚动 */
   .reminder-card{padding-bottom:12px;}
-  .reminder-list{display:flex;flex-direction:column;gap:0;max-height:330px;overflow-y:auto;padding-right:8px;}
+  .reminder-list{display:flex;flex-direction:column;gap:0;max-height:380px;overflow-y:auto;padding-right:8px;}
   .reminder-list::-webkit-scrollbar{width:6px;}
   .reminder-list::-webkit-scrollbar-thumb{background:var(--purple-300);border-radius:6px;}
-  .reminder-item{display:flex;align-items:flex-start;gap:9px;border-bottom:1px solid var(--purple-100);padding:9px 4px;transition:.15s;line-height:1.65;}
+  .reminder-item{display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid var(--purple-100);padding:7px 3px;transition:.15s;line-height:1.55;}
   .reminder-item:last-child{border-bottom:none;}
   .reminder-item:hover{background:var(--purple-50);}
   .reminder-item.urgent{background:#fdf6f6;}
-  .reminder-item .r-name,.reminder-item .r-text{font-size:15px;font-weight:400;color:var(--ink);white-space:normal;word-break:break-word;}
-  .reminder-item .r-name{color:var(--purple-700);text-decoration:underline;text-underline-offset:3px;cursor:pointer;flex-shrink:0;}
+  .reminder-item .r-name,.reminder-item .r-text{font-size:13px;font-weight:400;color:var(--ink);white-space:normal;word-break:break-word;}
+  .reminder-item .r-name{color:var(--purple-700);text-decoration:underline;text-underline-offset:2px;cursor:pointer;flex-shrink:0;}
   .reminder-item .r-name:hover{color:var(--purple-500);}
-  .reminder-item .r-sep{font-size:15px;color:var(--ink);flex-shrink:0;}
-  .reminder-item .r-check{flex-shrink:0;color:var(--purple-500);font-size:17px;cursor:pointer;padding:0 2px;line-height:1.5;}
+  .reminder-item .r-sep{font-size:13px;color:var(--ink);flex-shrink:0;}
+  .reminder-item .r-check{flex-shrink:0;color:var(--purple-500);font-size:15px;cursor:pointer;padding:0 2px;line-height:1.4;}
   .reminder-item.done .r-check{color:var(--green);}
   .reminder-item.done .r-name,.reminder-item.done .r-text,.reminder-item.done .r-sep{text-decoration:line-through;color:var(--ink-light);}
+  /* 跟进提醒标题字号随板块缩小 */
+  #page-dashboard .reminder-card .card-head h3{font-size:16px;}
   /* 工作台界面字号整体放大 */
   #page-dashboard{font-size:17px;}
   #page-dashboard .card-head h3{font-size:19px;}
@@ -661,12 +663,12 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
           <div id="workList"></div>
           <div class="ring-wrap"><div id="ringChart"></div></div>
         </div>
-      </div>
 
-      <!-- 跟进提醒 -->
-      <div class="card reminder-card">
-        <div class="card-head"><h3>跟进提醒</h3><span class="link" onclick="renderReminders()">刷新 ›</span></div>
-        <div id="reminderList"></div>
+        <!-- 跟进提醒 -->
+        <div class="card reminder-card">
+          <div class="card-head"><h3>跟进提醒</h3><span class="link" onclick="renderReminders()">刷新 ›</span></div>
+          <div id="reminderList"></div>
+        </div>
       </div>
     </section>
 
