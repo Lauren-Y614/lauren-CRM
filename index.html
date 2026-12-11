@@ -106,7 +106,7 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
   .stat-card .s-tip b{color:var(--green);font-weight:600;}
 
   /* ---------- 工作台两栏（可拖拽调整宽度） ---------- */
-  .grid-2{display:grid;grid-template-columns:1.15fr 1fr;column-gap:14px;align-items:stretch;}
+  .grid-2{display:grid;grid-template-columns:1fr;gap:14px;align-items:stretch;}
   .grid-2 > .card{min-width:0;}
   /* 日 / 月工作进度同一板块：左上角切换 */
   .work-card{background:linear-gradient(180deg,#faf7fe 0%,#fff 60%);}
@@ -201,6 +201,21 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
   .colset-menu.show{display:block;}
   .colset-menu label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);padding:5px 0;cursor:pointer;white-space:nowrap;}
   .colset-menu input{accent-color:var(--purple-500);}
+  /* 客户管理界面整体字体放大 */
+  #page-customers{font-size:15px;}
+  #page-customers table{font-size:15px;}
+  #page-customers thead th{font-size:14px;padding:11px 12px;}
+  #page-customers tbody td{font-size:14px;padding:11px 12px;}
+  #page-customers .card-head h3{font-size:18px;}
+  #page-customers .filter-bar select,#page-customers .search{font-size:14px;}
+  #page-customers .search{width:230px;}
+  #page-customers .colset-btn{font-size:14px;padding:8px 15px;}
+  #page-customers .split-main{font-size:14px;padding:10px 20px;}
+  #page-customers .split-caret{font-size:12px;padding:10px 13px;}
+  #page-customers .split-menu div{font-size:14px;}
+  #page-customers .batch-btn{font-size:14px;}
+  #page-customers .edit-cell{font-size:14px;}
+  #page-customers .link{font-size:14px;}
 
   /* 数据看板图表 */
   .grid-charts{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
@@ -479,6 +494,26 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
   .wheel-mid{position:absolute;left:6px;right:6px;top:50%;transform:translateY(-50%);height:44px;border-top:1px solid var(--purple-300);border-bottom:1px solid var(--purple-300);background:rgba(255,255,255,.35);border-radius:8px;pointer-events:none;}
   .wheel-opt.ghost{opacity:.28;transform:scale(.9);}
   .wheel-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
+  /* ---------- 日期选择小日历（点击时间输入框，出现在右上角，悬浮遮盖文字） ---------- */
+  #dtPicker{position:fixed;z-index:680;display:none;width:268px;background:#fff;border:1px solid var(--purple-300);border-radius:12px;box-shadow:0 12px 34px rgba(58,51,82,.30);padding:10px;font-size:14px;color:var(--ink);}
+  #dtPicker.show{display:block;}
+  .dt-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+  .dt-nav{width:26px;height:26px;border:none;background:var(--purple-50);color:var(--purple-700);border-radius:6px;cursor:pointer;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;}
+  .dt-nav:hover{background:var(--purple-100);}
+  .dt-ym{font-weight:800;color:var(--purple-700);cursor:pointer;user-select:none;}
+  .dt-week,.dt-days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;}
+  .dt-week span{font-size:12px;color:var(--ink-light);padding:4px 0;font-weight:600;}
+  .dt-day{height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:13px;color:var(--ink);user-select:none;}
+  .dt-day:hover{background:var(--purple-50);}
+  .dt-day.other{color:var(--ink-light);opacity:.45;}
+  .dt-day.today{border:1px solid var(--purple-400);font-weight:700;}
+  .dt-day.sel{background:var(--purple-500);color:#fff;font-weight:700;}
+  .dt-day.sel:hover{background:var(--purple-500);}
+  .dt-time{display:none;align-items:center;justify-content:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--purple-100);}
+  .dt-time.show{display:flex;}
+  .dt-time select{border:1px solid var(--purple-200);border-radius:6px;padding:4px 6px;font-size:13px;color:var(--ink);background:#fff;outline:none;cursor:pointer;}
+  .dt-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px;}
+  .dt-foot .mini-btn{padding:4px 12px;font-size:13px;}
   /* 中央下方紫色校验提示 */
   #purpleToast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%) translateY(10px);z-index:700;background:#efe9f9;border:2px solid var(--purple-600);color:var(--purple-700);font-size:16px;font-weight:700;padding:13px 26px;border-radius:12px;box-shadow:0 10px 30px rgba(122,85,192,.28);opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;}
   #purpleToast.show{opacity:1;transform:translateX(-50%) translateY(0);}
@@ -606,11 +641,6 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
         <div class="stat-card" onclick="statGo('a')"><div class="s-label">A级重点客户</div><div class="s-value" id="statA">--</div><div class="s-tip">较上月增长 <b>↑ 25%</b></div></div>
       </div>
 
-      <div class="card reminder-card">
-        <div class="card-head"><h3>跟进提醒</h3><span class="link" onclick="renderReminders()">刷新 ›</span></div>
-        <div id="reminderList"></div>
-      </div>
-
       <div class="grid-2" id="dashGrid">
         <!-- 今日待办 -->
         <div class="card">
@@ -631,6 +661,12 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
           <div id="workList"></div>
           <div class="ring-wrap"><div id="ringChart"></div></div>
         </div>
+      </div>
+
+      <!-- 跟进提醒 -->
+      <div class="card reminder-card">
+        <div class="card-head"><h3>跟进提醒</h3><span class="link" onclick="renderReminders()">刷新 ›</span></div>
+        <div id="reminderList"></div>
       </div>
     </section>
 
@@ -689,10 +725,11 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
           <div class="form-item"><label>客户来源</label><select id="dSrc"><option>社媒</option><option>转介绍</option><option>参展商list</option><option>Google搜索</option></select></div>
           <div class="form-item"><label>当前阶段</label><select id="dStage"></select></div>
           <div class="form-item"><label>沟通平台（可多选）</label><div class="plat-group" id="dPlats"><label><input type="checkbox" value="Email">Email</label><label><input type="checkbox" value="WeChat">WeChat</label><label><input type="checkbox" value="Linkedin">Linkedin</label><label><input type="checkbox" value="WhatsApp">WhatsApp</label><label><input type="checkbox" value="Facebook">Facebook</label></div></div>
-          <div class="form-item"><label>添加时间 <i>*</i></label><input id="dAdded" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openWheelPick('dAdded',this)"></div>
-          <div class="form-item"><label>最近跟进</label><input id="dLast" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openWheelPick('dLast',this)"></div>
-          <div class="form-item full"><label>下一步行动</label><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;"><input id="dNextAt" class="wheel-input" type="text" readonly placeholder="选择日期时间" onclick="openWheelPick('dNextAt',this)" style="flex:0 0 230px;"><textarea id="dNextNote" rows="2" maxlength="55" oninput="autoGrow(this)" onfocus="autoGrow(this)" style="flex:1;min-width:220px;resize:vertical;line-height:1.5;"></textarea><button class="mini-btn" onclick="saveDetail()" style="white-space:nowrap;">保存</button></div></div>
-          <div class="form-item full"><label>备注</label><textarea id="dNote" rows="2"></textarea></div>
+          <div class="form-item"><label>主要产品</label><input id="dMainProduct" placeholder="如 36V 锂电园林工具电池包"></div>
+          <div class="form-item"><label>添加时间 <i>*</i></label><input id="dAdded" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openDatePicker('dAdded',this)"></div>
+          <div class="form-item"><label>最近跟进</label><input id="dLast" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openDatePicker('dLast',this)"></div>
+          <div class="form-item full"><label>下一步行动</label><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;"><input id="dNextAt" class="wheel-input" type="text" readonly placeholder="选择日期时间" onclick="openDatePicker('dNextAt',this)" style="flex:0 0 230px;"><textarea id="dNextNote" rows="2" maxlength="55" oninput="autoGrow(this)" onfocus="autoGrow(this)" style="flex:1;min-width:220px;resize:vertical;line-height:1.5;"></textarea><button class="mini-btn" onclick="saveDetail()" style="white-space:nowrap;">保存</button></div></div>
+          <div class="form-item full"><label>备注</label><textarea id="dNote" rows="2" oninput="autoGrow(this)" onfocus="autoGrow(this)"></textarea></div>
         </div>
       </div>
 
@@ -911,9 +948,10 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
         <div class="form-item"><label>当前阶段</label><select id="mStage"><option>未回复</option><option>浅回复</option><option>参数确认</option><option>出方案</option><option>价格谈判</option><option>样品</option><option>批量</option><option>复购</option></select></div>
         <div class="form-item"><label>沟通平台（可多选）</label><div class="plat-group" id="mPlats"><label><input type="checkbox" value="Email">Email</label><label><input type="checkbox" value="WeChat">WeChat</label><label><input type="checkbox" value="Linkedin">Linkedin</label><label><input type="checkbox" value="WhatsApp">WhatsApp</label><label><input type="checkbox" value="Facebook">Facebook</label></div></div>
         <div class="form-item"><label>客户来源</label><select id="mSrc"><option>社媒</option><option>转介绍</option><option>参展商list</option><option>Google搜索</option></select></div>
-        <div class="form-item"><label>添加时间 <i>*</i></label><input id="mAdded" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openWheelPick('mAdded',this)"></div>
-        <div class="form-item"><label>最近跟进</label><input id="mLast" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openWheelPick('mLast',this)"></div>
-        <div class="form-item full"><label>下一步行动</label><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;"><input id="mNextAt" class="wheel-input" type="text" readonly placeholder="选择日期时间" onclick="openWheelPick('mNextAt',this)" style="flex:0 0 220px;"><textarea id="mNextNote" rows="2" maxlength="55" oninput="autoGrow(this)" onfocus="autoGrow(this)" style="flex:1;min-width:180px;resize:vertical;line-height:1.5;"></textarea></div></div>
+        <div class="form-item"><label>主要产品</label><input id="mMainProduct" placeholder="如 36V 锂电园林工具电池包"></div>
+        <div class="form-item"><label>添加时间 <i>*</i></label><input id="mAdded" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openDatePicker('mAdded',this)"></div>
+        <div class="form-item"><label>最近跟进</label><input id="mLast" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openDatePicker('mLast',this)"></div>
+        <div class="form-item full"><label>下一步行动</label><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;"><input id="mNextAt" class="wheel-input" type="text" readonly placeholder="选择日期时间" onclick="openDatePicker('mNextAt',this)" style="flex:0 0 220px;"><textarea id="mNextNote" rows="2" maxlength="55" oninput="autoGrow(this)" onfocus="autoGrow(this)" style="flex:1;min-width:180px;resize:vertical;line-height:1.5;"></textarea></div></div>
         <div class="form-item full"><label>备注</label><textarea id="mNote" rows="2" placeholder="产品需求、项目进展、注意事项等"></textarea></div>
       </div>
     </div>
@@ -988,9 +1026,9 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
         <div class="form-item"><label>当前阶段</label><select id="bStage"><option value="">不修改</option><option>未回复</option><option>浅回复</option><option>参数确认</option><option>出方案</option><option>价格谈判</option><option>样品</option><option>批量</option><option>复购</option></select></div>
         <div class="form-item"><label>沟通平台（可多选）</label><div class="plat-group" id="bPlats"><label><input type="checkbox" value="Email">Email</label><label><input type="checkbox" value="WeChat">WeChat</label><label><input type="checkbox" value="Linkedin">Linkedin</label><label><input type="checkbox" value="WhatsApp">WhatsApp</label><label><input type="checkbox" value="Facebook">Facebook</label></div></div>
         <div class="form-item"><label>客户来源</label><select id="bSrc"><option value="">不修改</option><option>社媒</option><option>转介绍</option><option>参展商list</option><option>Google搜索</option></select></div>
-        <div class="form-item"><label>添加时间</label><input id="bAdded" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openWheelPick('bAdded',this)"></div>
-        <div class="form-item"><label>最近跟进</label><input id="bLast" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openWheelPick('bLast',this)"></div>
-        <div class="form-item full"><label>下一步行动</label><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;"><input id="bNextAt" class="wheel-input" type="text" readonly placeholder="选择日期时间" onclick="openWheelPick('bNextAt',this)" style="flex:0 0 220px;"><textarea id="bNextNote" rows="2" maxlength="55" oninput="autoGrow(this)" onfocus="autoGrow(this)" style="flex:1;min-width:180px;resize:vertical;line-height:1.5;"></textarea></div></div>
+        <div class="form-item"><label>添加时间</label><input id="bAdded" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openDatePicker('bAdded',this)"></div>
+        <div class="form-item"><label>最近跟进</label><input id="bLast" class="wheel-input" type="text" readonly placeholder="选择日期" onclick="openDatePicker('bLast',this)"></div>
+        <div class="form-item full"><label>下一步行动</label><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;"><input id="bNextAt" class="wheel-input" type="text" readonly placeholder="选择日期时间" onclick="openDatePicker('bNextAt',this)" style="flex:0 0 220px;"><textarea id="bNextNote" rows="2" maxlength="55" oninput="autoGrow(this)" onfocus="autoGrow(this)" style="flex:1;min-width:180px;resize:vertical;line-height:1.5;"></textarea></div></div>
         <div class="form-item full"><label>备注（提交后将以本次填写的全新备注替换旧备注）</label><textarea id="bNote" rows="2" placeholder="留空则不修改备注"></textarea></div>
       </div>
       <div style="font-size:12px;color:var(--ink-light);margin-top:10px;">仅填写需要修改的字段，留空的字段保持不变；本次将修改 <b id="batchCount" style="color:var(--purple-600);">0</b> 家客户。</div>
@@ -1057,6 +1095,23 @@ var Fr={},Gr={};var Wr,Hr=function(){function t(t,e,n){var i=this;this._sleepAft
 <div id="prodImgLightbox" onclick="closeProdImage()"><span class="lb-close">✕</span><img src="" alt="product image"></div>
 <div id="purpleToast"></div>
 <div id="toastWrap"></div>
+<!-- 日期选择小日历 -->
+<div id="dtPicker">
+  <div class="dt-head">
+    <button class="dt-nav" onclick="dpNav(-1)">‹</button>
+    <span class="dt-ym" id="dtYm"></span>
+    <button class="dt-nav" onclick="dpNav(1)">›</button>
+  </div>
+  <div class="dt-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+  <div class="dt-days" id="dtDays"></div>
+  <div class="dt-time" id="dtTime">
+    <select id="dtHour"></select><span>:</span><select id="dtMin"></select>
+  </div>
+  <div class="dt-foot">
+    <button class="mini-btn" onclick="closeDatePicker()">取消</button>
+    <button class="mini-btn" style="background:var(--purple-500);color:#fff;border-color:var(--purple-500);" onclick="confirmDatePicker()">确定</button>
+  </div>
+</div>
 
 <script>
 /* ---------------- 美化提示（替代系统 alert/confirm/prompt） ---------------- */
@@ -1098,7 +1153,7 @@ function dlgResolve(v){
   else if(v) cb(true);
   else cb(isInput?null:false);
 }
-document.getElementById("dlgMask").addEventListener("click",e=>{ if(e.target.id==="dlgMask") dlgResolve(false); });
+document.getElementById("dlgMask").addEventListener("click",e=>{ if(e.target.id==="dlgMask" && !dlgCustomBtns) dlgResolve(false); });
 function showToast(msg,type="ok"){
   const wrap=document.getElementById("toastWrap");
   const t=document.createElement("div");
@@ -1253,6 +1308,85 @@ function confirmWheelPick(){
 document.addEventListener("click",e=>{
   if(!wheelPop) return;
   if(!wheelPop.contains(e.target) && !(wheelTarget && e.target===document.getElementById(wheelTarget))) closeWheelPick();
+});
+
+/* ---------------- 日期选择小日历（类似电脑日历，输入框右上角悬浮） ---------------- */
+let dpTarget=null, dpKind="date", dpView={y:0,m:0}, dpSel={y:0,m:0,d:0,h:0,mi:0};
+function openDatePicker(id,el){
+  if(dpTarget===id && document.getElementById("dtPicker").classList.contains("show")){ closeDatePicker(); return; }
+  closeDatePicker();
+  dpTarget=id;
+  dpKind=/NextAt$/.test(id)?"datetime":"date";
+  const cur=String(el.value||"").trim();
+  const d=dpKind==="datetime"
+    ? (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(cur)?new Date(cur):new Date())
+    : (/^\d{4}-\d{2}-\d{2}$/.test(cur)?new Date(cur+"T00:00:00"):new Date());
+  /* 打开默认显示当天（若已有值则显示已有值） */
+  dpSel={y:d.getFullYear(),m:d.getMonth()+1,d:d.getDate(),h:d.getHours(),mi:d.getMinutes()};
+  dpView={y:dpSel.y,m:dpSel.m};
+  const box=document.getElementById("dtPicker");
+  box.classList.add("show");
+  renderDatePicker();
+  /* 定位到输入框右上角 */
+  const r=el.getBoundingClientRect();
+  const bw=box.offsetWidth, bh=box.offsetHeight;
+  let left=r.right-bw; let top=r.top-bh-6;
+  if(left<8) left=8;
+  if(top<8) top=r.bottom+6; /* 上方放不下则放下方 */
+  box.style.left=left+"px"; box.style.top=top+"px";
+}
+function renderDatePicker(){
+  const daysInMonth=new Date(dpView.y,dpView.m,0).getDate();
+  const firstDow=(new Date(dpView.y,dpView.m-1,1).getDay()+6)%7; /* 周一为0 */
+  document.getElementById("dtYm").textContent=dpView.y+"年 "+dpView.m+"月";
+  const today=new Date();
+  let html="";
+  for(let i=0;i<firstDow;i++) html+=`<div class="dt-day other"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const isToday=(d===today.getDate()&&dpView.m===today.getMonth()+1&&dpView.y===today.getFullYear());
+    const isSel=(d===dpSel.d&&dpView.m===dpSel.m&&dpView.y===dpSel.y);
+    html+=`<div class="dt-day ${isToday?"today":""} ${isSel?"sel":""}" onclick="dpPickDay(${d})">${d}</div>`;
+  }
+  document.getElementById("dtDays").innerHTML=html;
+  /* 日期时间类型显示时/分下拉 */
+  const timeBox=document.getElementById("dtTime");
+  timeBox.classList.toggle("show",dpKind==="datetime");
+  if(dpKind==="datetime"){
+    const hSel=document.getElementById("dtHour"), mSel=document.getElementById("dtMin");
+    hSel.innerHTML=Array.from({length:24},(_,i)=>`<option value="${i}" ${i===dpSel.h?"selected":""}>${pad2(i)}</option>`).join("");
+    mSel.innerHTML=Array.from({length:60},(_,i)=>`<option value="${i}" ${i===dpSel.mi?"selected":""}>${pad2(i)}</option>`).join("");
+    hSel.onchange=()=>dpSel.h=Number(hSel.value);
+    mSel.onchange=()=>dpSel.mi=Number(mSel.value);
+  }
+}
+function dpNav(dir){
+  dpView.m+=dir;
+  if(dpView.m<1){ dpView.m=12; dpView.y--; }
+  if(dpView.m>12){ dpView.m=1; dpView.y++; }
+  renderDatePicker();
+}
+function dpPickDay(d){
+  dpSel.d=d; dpSel.y=dpView.y; dpSel.m=dpView.m;
+  renderDatePicker();
+  /* 选日期后若是日期类型，立即确认；日期时间类型等确定按钮 */
+  if(dpKind==="date") confirmDatePicker();
+}
+function closeDatePicker(){ document.getElementById("dtPicker").classList.remove("show"); dpTarget=null; }
+function confirmDatePicker(){
+  const val=dpKind==="datetime"
+    ? fmtYMD(dpSel.y,dpSel.m,dpSel.d)+"T"+pad2(dpSel.h)+":"+pad2(dpSel.mi)
+    : fmtYMD(dpSel.y,dpSel.m,dpSel.d);
+  if(/Added$/.test(dpTarget) && val>todayStr()){ showPurpleToast("添加时间不得晚于当日"); return; }
+  if(/NextAt$/.test(dpTarget) && val<fmtLocal(new Date())){ showPurpleToast("行动时间不得早于现在"); return; }
+  setVal(dpTarget,val);
+  closeDatePicker();
+  if(dpTarget && dpTarget.charAt(0)==="d" && typeof scheduleAutoSave==="function") scheduleAutoSave();
+}
+/* 点击日历外关闭 */
+document.addEventListener("click",e=>{
+  const box=document.getElementById("dtPicker");
+  if(!box.classList.contains("show")) return;
+  if(!box.contains(e.target) && !(dpTarget && e.target===document.getElementById(dpTarget))) closeDatePicker();
 });
 
 /* ---------------- 字典（选项均按字符长度升序排列，短的在上；"领英"一律写作 Linkedin） ---------------- */
@@ -2050,11 +2184,11 @@ function refreshStats(){
 /* ---------------- 导出 Excel（全部字段，.xls 可直接用 Excel 打开，导出前选择保存路径） ---------------- */
 async function exportExcel(){
   if(!customers.length){ showToast("当前没有客户数据可导出","warn"); return; }
-  const heads=["客户编号","公司名称","国家","行业","公司网址","联系人","职位","联系方式","客户分级","当前阶段","沟通平台","客户来源","添加时间","最近跟进","下一步行动","阶段设定日期","备注"];
+  const heads=["客户编号","公司名称","国家","行业","公司网址","联系人","职位","联系方式","客户分级","当前阶段","沟通平台","客户来源","主要产品","添加时间","最近跟进","下一步行动","阶段设定日期","备注"];
   const rows=customers.map(c=>{
     const ms=(p0(c).methods||[]).map(m=>m.type+": "+m.value).join(" / ");
     return [c.no,c.co,c.cty,c.ind,c.website,p0(c).name||"",p0(c).title||"",ms||"-",
-      c.grade,c.stage,platArr(c).join(" / ")||"-",c.src||"",c.added||"",c.last||"",nextActionText(c),c.stageSetAt||"",c.note||""];
+      c.grade,c.stage,platArr(c).join(" / ")||"-",c.src||"",c.mainProduct||"-",c.added||"",c.last||"",nextActionText(c),c.stageSetAt||"",c.note||""];
   });
   const escCell=v=>`<td style="border:1px solid #d9caf2;padding:6px 10px;font-size:12px;color:#3a3352;">${esc(v)}</td>`;
   const html=`<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
@@ -2077,6 +2211,7 @@ const colDefs=[
   {key:"stage",label:"当前阶段"},
   {key:"plat",label:"沟通平台"},
   {key:"src",label:"客户来源"},
+  {key:"mainProduct",label:"主要产品"},
   {key:"added",label:"添加时间"},
   {key:"last",label:"最近跟进"},
   {key:"next",label:"下一步行动"},
@@ -2287,7 +2422,7 @@ function resetFilters(){
 
 /* ---------------- 快速新建弹窗 ---------------- */
 function openModal(){
-  ["mCo","mNo","mCty","mWebsite","mContact","mTitle","mNote","mNextAt","mNextNote","mLast"].forEach(id=>setVal(id,""));
+  ["mCo","mNo","mCty","mWebsite","mContact","mTitle","mMainProduct","mNote","mNextAt","mNextNote","mLast"].forEach(id=>setVal(id,""));
   setVal("mAdded",todayStr());
   document.getElementById("mGrade").value="C级";
   fillStageSelect("mStage","未回复");
@@ -2347,6 +2482,7 @@ async function saveCustomer(){
     cty: getVal("mCty")||"-", ind:"-",
     website: getVal("mWebsite"),
     grade: getVal("mGrade"), stage: getVal("mStage"), stageSetAt:added, plat: checkedPlats("mPlats"), src: getVal("mSrc"),
+    mainProduct: getVal("mMainProduct")||"-",
     added: added, last: last, next: "-", nextAction:buildNextAction(nextAt,getVal("mNextNote")),
     note: getVal("mNote")||"-",
     contacts: contact||methods.length ? [{name:contact||"-", title:getVal("mTitle")||"-", avatar:"", methods:methods}] : [],
@@ -2441,7 +2577,7 @@ function fillIndSelect(cur){
 }
 
 function blankDetail(){
-  ["dNo","dCo","dCty","dWeb","dAddr","dTel","dFax","dFounded","dEmp"].forEach(id=>setVal(id,""));
+  ["dNo","dCo","dCty","dWeb","dAddr","dTel","dFax","dFounded","dEmp","dMainProduct"].forEach(id=>setVal(id,""));
   ["Facebook","Linkedin","YouTube","Ins","X"].forEach(k=>setVal("hp_"+k,""));
   document.getElementById("dGrade").value="C级";
   document.getElementById("dSrc").value="社媒";
@@ -2462,6 +2598,7 @@ function openDetail(idx){
   document.getElementById("dSubNo").textContent=(c.no&&c.no!=="-"?("编号 "+c.no+" · "):"")+c.grade+" · "+c.cty;
   setVal("dNo",c.no==="-"?"":c.no); setVal("dCo",c.co); setVal("dCty",c.cty);
   setVal("dWeb",c.website); fillIndSelect(c.ind);
+  setVal("dMainProduct",c.mainProduct && c.mainProduct!=="-" ? c.mainProduct : "");
   document.getElementById("dGrade").value=c.grade;
   fillStageSelect("dStage",c.stage);
   setVal("dAdded",toDateInput(c.added,todayStr())||todayStr());
@@ -2485,6 +2622,7 @@ function openDetail(idx){
   resetAttachState();
   renderFolders();
   switchPage("detail");
+  requestAnimationFrame(()=>{ autoGrow(document.getElementById("dNote")); });
 }
 /* 普通新建：进入空白详情页 */
 function openCreateDetail(){
@@ -2604,16 +2742,16 @@ function delMethod(pi,mi){
   detailContacts[pi].methods.splice(mi,1); renderDetailContacts(); liveDupCheck();
 }
 
-function saveDetail(){
+function saveDetail(silent){
   const co=getVal("dCo");
-  if(!co){ showToast("公司名称不能为空","warn"); return; }
+  if(!co){ if(!silent) showToast("公司名称不能为空","warn"); return; }
   const added=getVal("dAdded");
-  if(!added){ showToast("添加时间为必填项","warn"); return; }
+  if(!added){ if(!silent) showToast("添加时间为必填项","warn"); return; }
   const last=getVal("dLast")||"-";
   /* 实时查重结果校验（红框字段阻断保存） */
   liveDupCheck();
   if(document.querySelector("#page-detail .input-dup")){
-    showToast("存在与现有客户重复的信息，请修正红框字段后再保存","warn");
+    if(!silent) showToast("存在与现有客户重复的信息，请修正红框字段后再保存","warn");
     return;
   }
 
@@ -2630,7 +2768,7 @@ function saveDetail(){
   const nextErr=validateNextAction(nextAt, detailIdx<0
     ? {last:last,added:added}
     : {...customers[detailIdx],last:last,added:added});
-  if(nextErr){ showToast(nextErr,"warn"); return; }
+  if(nextErr){ if(!silent) showToast(nextErr,"warn"); return; }
   const nextAction=buildNextAction(nextAt,getVal("dNextNote"));
 
   if(detailIdx<0){
@@ -2642,15 +2780,17 @@ function saveDetail(){
       stage:document.getElementById("dStage").value, stageSetAt:added,
       plat:checkedPlats("dPlats").length?checkedPlats("dPlats"):["Email"],
       src:document.getElementById("dSrc").value,
+      mainProduct:getVal("dMainProduct")||"-",
       added:added, last:last, next:"-", nextAction:nextAction, note:getVal("dNote")||"-",
       contacts:contacts, company:cp, demand:demand, folders:detailFolders
     });
-    showToast("新客户已创建","ok");
+    if(!silent) showToast("新客户已创建","ok");
   }else{
     const c=customers[detailIdx];
     c.no=getVal("dNo")||"-"; c.co=co;
     c.cty=getVal("dCty")||"-"; c.ind=getVal("dInd")||"-"; c.website=getVal("dWeb");
     c.added=added; c.last=last;
+    c.mainProduct=getVal("dMainProduct")||"-";
     c.grade=document.getElementById("dGrade").value;
     touchStage(c,document.getElementById("dStage").value);
     if(nextAction) c.nextAction=nextAction; else delete c.nextAction;
@@ -2661,9 +2801,17 @@ function saveDetail(){
     c.contacts=contacts; c.company=cp; c.demand=demand;
     document.getElementById("dTitle").textContent=c.co;
     document.getElementById("dSubNo").textContent=(c.no&&c.no!=="-"?("编号 "+c.no+" · "):"")+c.grade+" · "+c.cty;
-    showToast("客户信息已保存","ok");
+    if(!silent) showToast("客户信息已保存","ok");
   }  refreshStats(); renderTable();
   markDirty();
+}
+
+/* 详情页自动保存：任何字段变动后防抖静默保存（仅针对已保存的客户，新建时手动点保存） */
+let autoSaveTimer=null;
+function scheduleAutoSave(){
+  if(detailIdx<0) return; /* 新建未保存的客户不自动保存，避免写入半成品 */
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer=setTimeout(()=>saveDetail(true),1200);
 }
 
 /* 详情页删除客户 */
@@ -3328,6 +3476,13 @@ renderTodos();
 renderWork();
 loadProfile();
 restoreAuth();
+/* 详情页自动保存：任何输入/选择变动后防抖静默保存（仅已保存客户） */
+document.getElementById("page-detail").addEventListener("input",e=>{
+  if(e.target.matches("input, textarea, select")) scheduleAutoSave();
+});
+document.getElementById("page-detail").addEventListener("change",e=>{
+  if(e.target.matches("input, textarea, select")) scheduleAutoSave();
+});
 /* 本地快照恢复：未登录也保留上次保存的客户数据 / 待办 / 工作规划 */
 idbGet("snapshot").then(snap=>{
   if(!snap || cloudSession) return;
